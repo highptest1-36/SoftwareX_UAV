@@ -4,9 +4,15 @@
 Checks (docs/PROTOCOL_SPEC.md):
   P1 predict-before-update  the emitted predictions of frame t come from the state theta_{t-1}
   P2 state continuity       nothing changes the state between frames; boundary changes only where declared "reset"
-  P3 boundary policy        a sequence_start event exactly at every sequence boundary
-  P4 stream integrity       processed frames == declared stream (no duplicate, missing or reordered frame)
+  P3 boundary policy        exactly one sequence_start event, before predict, at every sequence boundary derived from
+                            the declared stream, and none elsewhere
+  P4 stream integrity       processed frames == declared stream (no duplicate, missing or reordered frame, same
+                            sequence id and frame index for every image id)
   P5 single emission        exactly one emission per frame, only for that frame's image id
+
+The declared stream is `trace["declared_frames"]` ([image_id, seq_id, frame_id] per position, written by the runner
+from the stream manifest, or rebuilt for older runs by `uavsl audit RUN_DIR --coco SPLIT.json`). P3 derives the
+expected boundaries from it and does not rely on the boundary flags that the runner records; without it, P3 fails.
 """
 MAX_LISTED = 20
 
@@ -46,10 +52,34 @@ def check_p2(trace):
 
 
 def check_p3(trace):
-    viol = []
-    for f in trace["frames"]:
-        if bool(f["boundary"]) != ("sequence_start" in f["events"]):
-            viol.append({"i": f["i"], "detail": "sequence_start event does not match the sequence boundary"})
+    declared = trace.get("declared_frames")
+    if not declared:
+        return _result([{"detail": "declared sequence ids unavailable: the boundaries cannot be derived independently "
+                                   "(for runs of UAV-ShiftLab < 1.1: uavsl audit RUN_DIR --coco SPLIT.json)"}])
+    seq_of = {int(iid): sid for iid, sid, _ in declared}
+    viol, prev_seq, n_expected, n_events = [], None, 0, 0
+    for k, f in enumerate(trace["frames"]):
+        ev = f["events"]
+        if f["image_id"] not in seq_of:
+            viol.append({"i": f["i"], "detail": "frame not in the declared stream"})
+            continue
+        seq = seq_of[f["image_id"]]
+        expected = k == 0 or seq != prev_seq          # independent of the recorded `boundary` flag
+        prev_seq = seq
+        n = ev.count("sequence_start")
+        n_expected += expected
+        n_events += n
+        if n != int(expected):
+            viol.append({"i": f["i"], "detail": f"{n} sequence_start events, expected {int(expected)}"
+                                                + (" (declared sequence boundary)" if expected else "")})
+        elif expected and "predict" in ev and ev.index("sequence_start") > ev.index("predict"):
+            viol.append({"i": f["i"], "detail": "sequence_start event after predict()"})
+        if bool(f.get("boundary")) != expected:
+            viol.append({"i": f["i"], "detail": "recorded boundary flag disagrees with the declared stream"})
+        if f.get("seq", seq) != seq:
+            viol.append({"i": f["i"], "detail": f"recorded sequence {f.get('seq')!r}, declared {seq!r}"})
+    if n_events != n_expected:
+        viol.append({"detail": f"{n_events} sequence_start events in total, {n_expected} declared sequence starts"})
     return _result(viol)
 
 
@@ -68,6 +98,11 @@ def check_p4(trace):
         viol.append({"detail": "frames not in the declared stream", "image_ids": extra})
     if not viol and seen != declared:
         viol.append({"detail": "frames processed in a different order than declared"})
+    ident = {int(iid): [sid, int(fid)] for iid, sid, fid in trace.get("declared_frames") or []}
+    wrong = sorted(f["image_id"] for f in trace["frames"] if f["image_id"] in ident and "seq" in f
+                   and [f["seq"], f.get("frame_id")] != ident[f["image_id"]])
+    if wrong:
+        viol.append({"detail": "sequence id or frame index differs from the declared stream", "image_ids": wrong})
     return _result(viol)
 
 

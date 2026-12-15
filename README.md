@@ -63,27 +63,64 @@ detection performance on real aerial video.
 A method implements `predict(view) -> (Detections, cache)` (must not change its state), `adapt(view, cache) ->
 UpdateEvent`, `state_fingerprint()` (hashes of every state component), optionally `state_dict()` /
 `load_state_dict()` for checkpoint/resume, and declares for every state component whether it is kept or reset at a
-sequence boundary (`boundary_policy`). See `src/uav_shiftlab/backends/mock/methods.py` for small complete examples and
-`src/uav_shiftlab/backends/detectron2/plugins.py` for a real detector.
+sequence boundary (`boundary_policy`). Complete examples, including `state_dict()` / `load_state_dict()`:
+
+- `src/uav_shiftlab/backends/mock/methods.py`: `SourceOnly` and `AdaptiveThreshold` (NumPy only), with boundary
+  policies, state fingerprints and checkpoint state;
+- `src/uav_shiftlab/backends/detectron2/plugins.py`: the Detectron2 methods (adapters, teacher, optimizer, method
+  statistics and RNG states in the checkpoint).
+
+The tests show what the interface guarantees, and run on a CPU in seconds:
+
+```bash
+python -m pytest -q tests/test_resume.py            # interrupted + resumed run == uninterrupted run, frame by frame
+python -m pytest -q tests/test_engine_protocol.py   # each protocol violation is flagged by the matching check
+python -m pytest -q tests/test_run_config.py        # resuming with another configuration is refused
+```
+
+`tests/test_resume.py` stops `AdaptiveThreshold` after a given frame, resumes it in a fresh object from the last
+checkpoint and requires every trace field and every prediction to equal those of an uninterrupted run.
 
 ## Detectron2 methods on UAVDT (optional backend)
 
 ```bash
-uavsl run --method mean_teacher --coco /path/coco/test_night.json --images /path/UAV-benchmark-M \
-          --assets-root /path/assets --out outputs/mt_s0 --seed 0 --checkpoint-every 250 --allow-test
-uavsl audit outputs/mt_s0                    # P1-P5
-uavsl compare outputs/mt_s0 outputs/mt_s0b   # frame-by-frame divergence of two runs (A/A, A/B)
-uavsl validate outputs/mt_s0                 # inputs unchanged since the run? profile files intact?
+ARGS="--method mean_teacher --coco /path/coco/test_night.json --images /path/UAV-benchmark-M \
+      --assets-root /path/assets --seed 0 --checkpoint-every 250 --allow-test"
+uavsl run $ARGS --out outputs/mt_s0                 # a run (re-running it after an interruption resumes it)
+uavsl run $ARGS --out outputs/mt_s0_repeat          # an independent repeat: same command, new output directory
+uavsl audit outputs/mt_s0                           # P1-P5
+uavsl compare outputs/mt_s0 outputs/mt_s0_repeat    # frame-by-frame divergence of two runs (A/A, A/B)
+uavsl validate outputs/mt_s0                        # inputs unchanged since the run? profile files intact?
 ```
 
-Profiles (`src/uav_shiftlab/backends/detectron2/profiles/uavdt/`, SHA-256 in `PROFILE_SHA256.json`):
-`source_only`, `mean_teacher` (fixed confidence threshold 0.7, EMA teacher), `tent`, `whw`. All share the same frozen
-detector, the same residual FPN adapters (the only trainable parameters) and the same stream protocol, so only the
-adaptation objective differs.
+**Repeat, resume, skip.** A new `--out` starts a new, independent run from the first frame; on a GPU, an A/A repeat
+shows the run-to-run variation of the kernels (on a CPU it is identical). The same command on an interrupted run
+directory resumes it from the last checkpoint; on a completed run directory it does nothing. A run directory is bound to
+its configuration (`run_config.json`): a command with a different result-defining option (method, profile overrides,
+seed, order, `--frozen`, `--violation`, input files, ...) on an existing run directory is refused and the differing
+fields are listed; a different code version needs `--allow-code-change`. `--hash-images` also records a digest of the
+image files (the stream fingerprint identifies frames, not pixels). Details: [docs/PROTOCOL_SPEC.md](docs/PROTOCOL_SPEC.md).
 
-A run directory holds `manifest.json`, `config.resolved.yaml`, `trace.jsonl`, `predictions.jsonl`, `checkpoint.pkl`,
-`metrics.json`, `audit.json` (and `snapshots/` with `--snapshot-every`). Re-running the same command after an
-interruption resumes from the last checkpoint and gives the same result as an uninterrupted run. Test splits require
+Profiles (`src/uav_shiftlab/backends/detectron2/profiles/uavdt/`, SHA-256 in `PROFILE_SHA256.json`) are reference
+implementations of published methods under one parameterization: the same frozen detector, the same residual FPN
+adapters as the only trainable parameters, the same stream protocol and evaluation. They differ in the adaptation
+objective, the optimizer settings, the prediction (teacher) model and the rule that triggers an update:
+
+| Profile | Adaptation objective | Optimizer (adapters) | Prediction model | Update rule |
+|---|---|---|---|---|
+| `source_only` | none | none (adapters unused) | source detector | never |
+| `mean_teacher` | Faster R-CNN RPN and ROI losses on teacher detections with score ≥ 0.7 | Adam, lr 1e-4, feature dropout 0.1 | EMA teacher (momentum 0.996), updated after every student update | frames with ≥ 1 pseudo-label (otherwise `skip_gate`) |
+| `tent` | entropy of the ROI classifier over the RPN proposals | Adam, lr 3e-6 | the adapted model itself | every frame |
+| `whw` | image- and object-level alignment of features to source statistics | SGD, momentum 0.9, lr 3e-6, gradient clipping 1.0 | the adapted model itself | frames that meet the WHW "when" criterion (otherwise `skip_when`) |
+
+Relation to the original methods: Tent originally updates the affine parameters of batch normalization layers; the
+Detectron2 ResNet-50 backbone uses frozen batch normalization, so the Tent objective is applied to the adapters. WHW
+follows the official implementation (objectives, "when" criterion and their hyper-parameters) with the adapters after
+the FPN instead of in every backbone block, and a batch size of one. Mean Teacher uses fixed-threshold pseudo-labels and
+an EMA teacher. Learning rates of Tent and WHW were selected on development splits.
+
+A run directory holds `manifest.json`, `run_config.json`, `config.resolved.yaml`, `trace.jsonl`, `predictions.jsonl`,
+`checkpoint.pkl`, `metrics.json`, `audit.json` (and `snapshots/` with `--snapshot-every`). Test splits require
 `--allow-test`: tune on development splits only.
 
 Installation of PyTorch/Detectron2 and the expected data/asset layout: [docs/INSTALL.md](docs/INSTALL.md).

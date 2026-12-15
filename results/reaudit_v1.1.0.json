@@ -1,0 +1,465 @@
+{
+ "uav_shiftlab": "1.1.0",
+ "n_runs": 40,
+ "n_errors": 0,
+ "n_same_result_as_v1_0": 40,
+ "n_p3_failures": 0,
+ "runs": {
+  "reproduction/pilot/engine/source_only": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "reproduction/timing/engine/source_only": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "reproduction/baselines/engine/mean_teacher": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "reproduction/baselines/engine/tent": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/mean_teacher_s0": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/mean_teacher_s1": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/mean_teacher_s2": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/source_only_s0": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/tent_s0": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/tent_s1": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/tent_s2": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/whw_s0": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/whw_s1": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e1_seeds/whw_s2": {
+   "violation": "none",
+   "frozen": false,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/mean_teacher_perm1": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:1",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/mean_teacher_perm2": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:2",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/mean_teacher_perm3": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:3",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/mean_teacher_perm4": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:4",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/mean_teacher_reverse": {
+   "violation": "none",
+   "frozen": false,
+   "order": "reverse",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/source_only_perm1": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:1",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/source_only_perm2": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:2",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/source_only_perm3": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:3",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/source_only_perm4": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:4",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/source_only_reverse": {
+   "violation": "none",
+   "frozen": false,
+   "order": "reverse",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/tent_perm1": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:1",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/tent_perm2": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:2",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/tent_perm3": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:3",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/tent_perm4": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:4",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/tent_reverse": {
+   "violation": "none",
+   "frozen": false,
+   "order": "reverse",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/whw_perm1": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:1",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/whw_perm2": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:2",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/whw_perm3": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:3",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/whw_perm4": {
+   "violation": "none",
+   "frozen": false,
+   "order": "perm:4",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e4_order/whw_reverse": {
+   "violation": "none",
+   "frozen": false,
+   "order": "reverse",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e2_violations/viol_abp/mean_teacher": {
+   "violation": "adapt_before_predict",
+   "frozen": false,
+   "order": "original",
+   "pass": false,
+   "failed_checks": [
+    "P1_predict_before_update"
+   ],
+   "pass_v1_0": false,
+   "failed_checks_v1_0": [
+    "P1_predict_before_update"
+   ],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e2_violations/viol_abp/tent": {
+   "violation": "adapt_before_predict",
+   "frozen": false,
+   "order": "original",
+   "pass": false,
+   "failed_checks": [
+    "P1_predict_before_update"
+   ],
+   "pass_v1_0": false,
+   "failed_checks_v1_0": [
+    "P1_predict_before_update"
+   ],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e2_violations/viol_ate/mean_teacher": {
+   "violation": "none",
+   "frozen": true,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e2_violations/viol_ate/tent": {
+   "violation": "none",
+   "frozen": true,
+   "order": "original",
+   "pass": true,
+   "failed_checks": [],
+   "pass_v1_0": true,
+   "failed_checks_v1_0": [],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e2_violations/viol_reset/mean_teacher": {
+   "violation": "reset_each_sequence",
+   "frozen": false,
+   "order": "original",
+   "pass": false,
+   "failed_checks": [
+    "P2_state_continuity"
+   ],
+   "pass_v1_0": false,
+   "failed_checks_v1_0": [
+    "P2_state_continuity"
+   ],
+   "p3_violations": 0,
+   "p4_violations": 0
+  },
+  "e2_violations/viol_reset/tent": {
+   "violation": "reset_each_sequence",
+   "frozen": false,
+   "order": "original",
+   "pass": false,
+   "failed_checks": [
+    "P2_state_continuity"
+   ],
+   "pass_v1_0": false,
+   "failed_checks_v1_0": [
+    "P2_state_continuity"
+   ],
+   "p3_violations": 0,
+   "p4_violations": 0
+  }
+ }
+}

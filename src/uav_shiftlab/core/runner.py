@@ -11,6 +11,11 @@ checkpoint (complete method state + stream position) is written atomically every
 that is interrupted (Colab disconnect, crash) resumes from the last checkpoint: both files are truncated to the
 checkpointed number of frames, the method state is restored, and the frames after the checkpoint are processed again
 - so no frame is duplicated or lost, and the resumed run equals an uninterrupted one.
+
+With `run_config` (a dict, see uav_shiftlab.reproducibility.run_config), the run directory is bound to that
+configuration: it is written to run_config.json at the start, its identifier is stored in every checkpoint, and a later
+invocation on the same directory (resume, or a repeated command on a completed run) with a different configuration is
+refused with ResumeConfigError before any file is changed.
 """
 import json
 import os
@@ -20,6 +25,7 @@ from typing import Callable, Dict, List
 
 import numpy as np
 
+from ..reproducibility.run_config import ResumeConfigError, check_compatible, config_id
 from .method import OnlineMethod
 from .stream import StreamManifest
 from .types import Detections
@@ -28,6 +34,7 @@ from .types import Detections
 class RunStore:
     """Append-only per-frame files + atomic checkpoints in a run directory."""
     TRACE, PREDS, CKPT, RESUMES, DONE = "trace.jsonl", "predictions.jsonl", "checkpoint.pkl", "resume_log.json", "COMPLETE"
+    CONFIG = "run_config.json"
 
     def __init__(self, run_dir):
         self.dir = run_dir
@@ -45,7 +52,7 @@ class RunStore:
 
     def reset(self):
         self.close()
-        for n in (self.TRACE, self.PREDS, self.CKPT, self.RESUMES, self.DONE):
+        for n in (self.TRACE, self.PREDS, self.CKPT, self.RESUMES, self.DONE, self.CONFIG):
             if os.path.exists(self.path(n)):
                 os.remove(self.path(n))
 
@@ -103,6 +110,15 @@ class RunStore:
         with open(self.path(self.CKPT), "rb") as f:
             return pickle.load(f)
 
+    def read_config(self):
+        return json.load(open(self.path(self.CONFIG))) if os.path.exists(self.path(self.CONFIG)) else None
+
+    def write_config(self, cfg):
+        tmp = self.path(self.CONFIG + ".tmp")
+        with open(tmp, "w") as f:
+            json.dump(cfg, f, indent=1, sort_keys=True)
+        os.replace(tmp, self.path(self.CONFIG))
+
     def log_resume(self, entry):
         log = json.load(open(self.path(self.RESUMES))) if os.path.exists(self.path(self.RESUMES)) else []
         log.append(entry)
@@ -132,30 +148,51 @@ class OnlineRunner:
         m = self.method
         return {"method": m.name, "runner": type(self).__name__, "engine": True,
                 "boundary_policy": dict(m.boundary_policy), "declared_stream": self.stream.image_ids(),
-                "stream_fingerprint": self.stream.fingerprint()}
+                "declared_frames": self.stream.frame_identities(), "stream_fingerprint": self.stream.fingerprint()}
 
-    def run(self, run_dir=None, checkpoint_every=0, stop_after=None, on_frame_end=None):
+    def _bind_config(self, run_config, allow_code_change):
+        """Check the requested configuration against the one recorded in the run directory (before any change)."""
+        rec = self.store.read_config()
+        if rec is None:
+            if self.store.completed() or self.store.has_checkpoint():
+                raise ResumeConfigError("this run directory has no recorded run configuration (written by UAV-ShiftLab "
+                                        "< 1.1), so a resume cannot be verified: use a new output directory")
+            return {}
+        return check_compatible(rec, run_config, allow_code_change)
+
+    def run(self, run_dir=None, checkpoint_every=0, stop_after=None, on_frame_end=None, run_config=None,
+            allow_code_change=False):
         """Process the stream. With `run_dir`, results are persisted and the run resumes from its last checkpoint.
         `stop_after` (tests) stops after that many frames of this invocation, emulating an interruption.
-        `on_frame_end(index, method)` is called after each frame is recorded (e.g. to save adapter snapshots)."""
+        `on_frame_end(index, method)` is called after each frame is recorded (e.g. to save adapter snapshots).
+        `run_config` binds the run directory to a configuration (module docstring); `allow_code_change` permits a
+        resume with another code version (logged)."""
         m = self.method
         start, prev_seq, frames = 0, None, []
+        cid = config_id(run_config) if run_config is not None else None
         if run_dir is not None:
             self.store = RunStore(run_dir)
+            changes = self._bind_config(run_config, allow_code_change) if run_config is not None else {}
             if self.store.completed():
                 return self.trace()
             if self.store.has_checkpoint():
                 ck = self.store.load_checkpoint()
                 if ck["stream_fingerprint"] != self.stream.fingerprint():
                     raise ValueError("checkpoint belongs to a different stream")
+                if run_config is not None and ck.get("config_id") != cid:
+                    raise ResumeConfigError("the checkpoint was written with another run configuration")
                 m.load_state_dict(ck["method_state"])
                 start, prev_seq = ck["next_index"], ck["prev_seq"]
                 lost = len(self.store.records()) - start
                 self.store.truncate(start)
-                self.store.log_resume({"time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                       "resume_at_frame": start, "frames_recomputed": max(0, lost)})
+                entry = {"time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                         "resume_at_frame": start, "frames_recomputed": max(0, lost)}
+                entry.update({f"{k}_changes": v for k, v in changes.items() if v})
+                self.store.log_resume(entry)
             else:
                 self.store.reset()
+                if run_config is not None:
+                    self.store.write_config(run_config)
                 m.on_stream_start()
         else:
             m.on_stream_start()
@@ -188,7 +225,7 @@ class OnlineRunner:
                 self.store.append(record, coco)
                 if checkpoint_every and (view.index + 1) % checkpoint_every == 0:
                     self.store.save_checkpoint({"next_index": view.index + 1, "prev_seq": prev_seq,
-                                                "method_state": m.state_dict(),
+                                                "method_state": m.state_dict(), "config_id": cid,
                                                 "stream_fingerprint": self.stream.fingerprint()})
             else:
                 frames.append(record)

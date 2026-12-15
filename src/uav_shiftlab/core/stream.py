@@ -5,6 +5,11 @@ Orders (sequence level; frames inside a sequence always stay in temporal order):
   original   sequences sorted by id
   reverse    reversed original order
   perm:<k>   original order shuffled with random.Random(k)
+
+Identity versus content: `fingerprint()` identifies the frames and their order (image id, sequence id, frame index);
+it does not read the images, so the same fingerprint does not imply the same pixels. Image content consistency is an
+external assumption unless the run records `image_content_digest()` (`uavsl run --hash-images`), which hashes the
+image files themselves.
 """
 import hashlib
 import json
@@ -51,10 +56,27 @@ class StreamManifest:
     def image_ids(self) -> List[int]:
         return [f.image_id for f in self.frames]
 
+    def frame_identities(self) -> List[list]:
+        """The declared stream as [image_id, seq_id, frame_id] per position (recorded in traces and manifests)."""
+        return [[f.image_id, f.seq_id, f.frame_id] for f in self.frames]
+
     def fingerprint(self) -> str:
-        """SHA256 of the ordered (image_id, seq_id, frame_id) list - identical streams have identical fingerprints."""
+        """Frame-identity and sequence fingerprint: SHA-256 of the ordered (image_id, seq_id, frame_id) list. Equal
+        fingerprints mean the same frames in the same order and sequences; they say nothing about pixel content."""
         payload = json.dumps([(f.image_id, f.seq_id, f.frame_id) for f in self.frames]).encode()
         return hashlib.sha256(payload).hexdigest()
+
+    def image_content_digest(self, read_bytes: Optional[Callable[[str], bytes]] = None) -> dict:
+        """Content digest of the image files in stream order: SHA-256 of every file, combined per sequence and over
+        the whole stream. Reads every file once (opt-in: `uavsl run --hash-images`)."""
+        read_bytes = read_bytes or (lambda p: open(p, "rb").read())
+        total, per_seq = hashlib.sha256(), {}
+        for f in self.frames:
+            h = hashlib.sha256(read_bytes(f.path)).hexdigest()
+            total.update(h.encode())
+            per_seq.setdefault(f.seq_id, hashlib.sha256()).update(h.encode())
+        return {"algorithm": "sha256", "n_files": len(self.frames), "stream": total.hexdigest(),
+                "per_sequence": {k: v.hexdigest() for k, v in per_seq.items()}}
 
     def iter_views(self, load: Callable[[str], np.ndarray], start: int = 0) -> Iterator[FrameView]:
         for i, f in enumerate(self.frames):

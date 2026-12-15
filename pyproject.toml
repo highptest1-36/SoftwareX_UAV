@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uav-shiftlab"
-version = "1.0.0"
+version = "1.1.0"
 description = "An auditable and resumable framework for online test-time adaptation of UAV video object detectors"
 readme = "README.md"
 requires-python = ">=3.10"
