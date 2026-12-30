@@ -4,7 +4,7 @@
 
 License: [Apache-2.0](LICENSE) (identical copy: [Licence.txt](Licence.txt); see also [NOTICE](NOTICE)).
 
-Archived release v1.0.0 (Zenodo): https://doi.org/10.5281/zenodo.23600081  
+Archived release v1.1.0 (Zenodo): https://doi.org/10.5281/zenodo.25777298 (previous release v1.0.0: https://doi.org/10.5281/zenodo.23600081)  
 Source detector checkpoint and WHW source statistics (Zenodo): https://doi.org/10.5281/zenodo.23598442
 
 Online TTA results are easy to get subtly wrong: a model may be updated on a frame before its prediction for that
@@ -183,8 +183,8 @@ If you use UAV-ShiftLab, please cite the software (metadata in [CITATION.cff](CI
   title   = {UAV-ShiftLab: An auditable and resumable framework for online test-time adaptation of UAV video object detectors},
   author  = {Ha, Cao-Phuc and Nguyen Vu Minh, Anh and Nguyen Quoc, Huy and Nguyen Van, Bay and Duong Thi Hong, Ha and Ho Huong, Thien and Lam Tran Tuan, Dzi and Le, Phu-Nguyen},
   year    = {2026},
-  version = {1.0.0},
-  doi     = {10.5281/zenodo.23600081},
+  version = {1.1.0},
+  doi     = {10.5281/zenodo.25777298},
   url     = {https://github.com/highptest1-36/SoftwareX_UAV},
   license = {Apache-2.0}
 }
